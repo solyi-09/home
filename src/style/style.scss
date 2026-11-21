@@ -20,7 +20,7 @@ body {
   background-color: #333;
   overflow: hidden;
   // font-family: "HarmonyOS_Regular", sans-serif;
-  font-family: 'LXGW WenKai Screen R', sans-serif;;
+  font-family: "LXGW WenKai Screen R", sans-serif;
 }
 
 *,
@@ -226,4 +226,22 @@ scrollbar {
 scrollbar-thumb {
   border-radius: 10px;
   background-color: #eeeeee;
+}
+
+// Keyboard users should see which control is focused.
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

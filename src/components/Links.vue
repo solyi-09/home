@@ -1,195 +1,169 @@
 <template>
-  <div v-if="siteLinks[0]" class="links">
-    <div class="line">
-      <Icon size="20">
-        <Link />
-      </Icon>
-      <span class="title">网站列表</span>
+  <nav class="links" aria-label="网站导航">
+    <div class="group-switch" role="group" aria-label="切换网站分类">
+      <button
+        v-for="group in groups"
+        :key="group.id"
+        type="button"
+        :aria-pressed="activeGroup === group.id"
+        :aria-controls="`links-${group.id}`"
+        @click="activeGroup = group.id"
+      >
+        {{ group.name }}
+      </button>
     </div>
-    <!-- 网站列表 -->
-    <Swiper
-      v-if="siteLinks[0]"
-      :modules="[Pagination, Mousewheel]"
-      :slides-per-view="1"
-      :space-between="40"
-      :pagination="{
-        el: '.swiper-pagination',
-        clickable: true,
-        bulletElement: 'div',
-      }"
-      :mousewheel="true"
+    <div
+      v-for="group in groups"
+      :key="group.id"
+      v-show="activeGroup === group.id"
+      :id="`links-${group.id}`"
+      :class="group.id === 'primary' ? 'primary-grid' : 'tool-grid'"
+      role="region"
+      :aria-label="group.name"
     >
-      <SwiperSlide v-for="site in siteLinksList" :key="site">
-        <el-row class="link-all" :gutter="20">
-          <el-col v-for="(item, index) in site" :span="8" :key="item">
-            <div
-              class="item cards"
-              :style="index < 3 ? 'margin-bottom: 20px' : null"
-              @click="jumpLink(item)"
-            >
-              <Icon size="26">
-                <component :is="siteIcon[item.icon]" />
-              </Icon>
-              <span class="name text-hidden">{{ item.name }}</span>
-            </div>
-          </el-col>
-        </el-row>
-      </SwiperSlide>
-      <div class="swiper-pagination" />
-    </Swiper>
-  </div>
+      <a
+        v-for="item in group.links"
+        :key="item.link"
+        class="item cards"
+        :class="{ primary: group.id === 'primary' }"
+        :href="item.link"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <Icon :size="group.id === 'primary' ? 25 : 22"
+          ><component :is="siteIcon[item.icon]"
+        /></Icon>
+        <span class="copy"
+          ><span class="name">{{ item.name }}</span
+          ><span class="description">{{ item.description }}</span></span
+        >
+      </a>
+    </div>
+  </nav>
 </template>
 
 <script setup>
 import { Icon } from "@vicons/utils";
-// 可前往 https://www.xicons.org 自行挑选并在此处引入
-import { Link, CompactDisc, Cloud, Compass, Book, Fire, LaptopCode } from "@vicons/fa"; // 注意使用正确的类别
-import { BrandGithub, ApiApp, Lock, WaveSine, DeviceAnalytics } from "@vicons/tabler";
-import { Blog } from "@vicons/carbon";
-import { WbCloudyOutlined, EventNoteOutlined } from "@vicons/material";
-import { HeartPulse24Regular, DrawShape20Regular, BrightnessHigh48Regular } from "@vicons/fluent";
-import { mainStore } from "@/store";
-import { Swiper, SwiperSlide } from "swiper/vue";
-import { Pagination, Mousewheel } from "swiper/modules";
+import { Book, Heart, BrandGithub, Compass, Pencil, School, Bolt, Photo } from "@vicons/tabler";
 import siteLinks from "@/assets/siteLinks.json";
 
-const store = mainStore();
-
-// 计算网站链接
-const siteLinksList = computed(() => {
-  const result = [];
-  for (let i = 0; i < siteLinks.length; i += 6) {
-    const subArr = siteLinks.slice(i, i + 6);
-    result.push(subArr);
-  }
-  return result;
-});
-
-// 网站链接图标
-const siteIcon = {
-  Blog,
-  Cloud,
-  WbCloudyOutlined,
-  CompactDisc,
-  Compass,
-  Book,
-  Fire,
-  LaptopCode,
-  Lock,
-  BrandGithub,
-  ApiApp,
-  HeartPulse24Regular,
-  WaveSine,
-  EventNoteOutlined,
-  DeviceAnalytics,
-  DrawShape20Regular,
-  BrightnessHigh48Regular,
-};
-
-// 链接跳转
-const jumpLink = (data) => {
-  if (data.name === "音乐" && store.musicClick) {
-    if (typeof $openList === "function") $openList();
-  } else {
-    window.open(data.link, "_blank");
-  }
-};
-
-onMounted(() => {
-  console.log(siteLinks);
-});
+const siteIcon = { Book, Heart, BrandGithub, Compass, Pencil, School, Bolt, Photo };
+const activeGroup = ref("primary");
+const groups = [
+  {
+    id: "primary",
+    name: "我的小天地",
+    links: siteLinks.filter((item) => item.group === "primary"),
+  },
+  { id: "tools", name: "工具与推荐", links: siteLinks.filter((item) => item.group === "tools") },
+];
 </script>
 
 <style lang="scss" scoped>
 .links {
-  .line {
-    margin: 2rem 0.25rem 1rem;
-    font-size: 1.1rem;
+  margin-top: 28px;
+  .group-switch {
+    display: inline-flex;
+    max-width: 100%;
+    gap: 4px;
+    padding: 4px;
+    margin-bottom: 16px;
+    border: 1px solid #ffffff20;
+    border-radius: 12px;
+    background: #00000030;
+    backdrop-filter: blur(10px);
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font: inherit;
+      font-size: 0.95rem;
+      color: #ffffffb3;
+      background: transparent;
+      cursor: pointer;
+      transition:
+        background 0.2s,
+        color 0.2s;
+      &:hover {
+        color: #fff;
+        background: #ffffff10;
+      }
+      &[aria-pressed="true"] {
+        color: #fff;
+        background: #ffffff26;
+      }
+    }
+  }
+  .primary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .item {
     display: flex;
     align-items: center;
-    animation: fade 0.5s;
-    .title {
-      margin-left: 8px;
-      font-size: 1.15rem;
-      text-shadow: 0 0 5px #00000050;
+    gap: 12px;
+    padding: 18px 14px;
+    border: 1px solid #ffffff18;
+    border-radius: 12px;
+    min-width: 0;
+    &:hover {
+      background: #00000060;
+      transform: translateY(-2px);
+    }
+    .xicon {
+      flex-shrink: 0;
+    }
+    .copy {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .name {
+      font-size: 1rem;
+      overflow-wrap: anywhere;
+    }
+    .description {
+      font-size: 0.75rem;
+      line-height: 1.5;
+      opacity: 0.65;
+    }
+    &.primary {
+      flex-direction: column;
+      align-items: flex-start;
+      min-height: 128px;
     }
   }
-  .swiper {
-    left: -10px;
-    width: calc(100% + 20px);
-    padding: 5px 10px 0;
-    z-index: 0;
-    .swiper-slide {
-      height: 100%;
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding-bottom: 8px;
+  }
+  @media (min-width: 721px) and (max-width: 990px) {
+    .primary-grid {
+      grid-template-columns: 1fr;
     }
-    .swiper-pagination {
-      margin-top: 12px;
-      display: flex;
+    .item.primary {
       flex-direction: row;
       align-items: center;
-      justify-content: center;
-      :deep(.swiper-pagination-bullet) {
-        background-color: #fff;
-        width: 20px;
-        height: 4px;
-        margin: 0 4px;
-        border-radius: 4px;
-        opacity: 0.2;
-        transition: opacity 0.3s;
-        &.swiper-pagination-bullet-active {
-          opacity: 1;
-        }
-        &:hover {
-          opacity: 1;
-        }
-      }
+      min-height: 0;
+      padding: 14px;
+    }
+    .tool-grid {
+      grid-template-columns: 1fr;
     }
   }
-  .link-all {
-    height: 220px;
+  @media (max-width: 380px) {
+    .primary-grid {
+      gap: 8px;
+    }
     .item {
-      height: 100px;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      flex-direction: row;
-      justify-content: center;
-      padding: 0 10px;
-      animation: fade 0.5s;
-
-      &:hover {
-        transform: scale(1.02);
-        background: rgb(0 0 0 / 40%);
-        transition: 0.3s;
-      }
-
-      &:active {
-        transform: scale(1);
-      }
-
-      .name {
-        font-size: 1.1rem;
-        margin-left: 8px;
-      }
-      @media (min-width: 720px) and (max-width: 820px) {
-        .name {
-          display: none;
-        }
-      }
-      @media (max-width: 720px) {
-        height: 80px;
-      }
-      @media (max-width: 460px) {
-        flex-direction: column;
-        .name {
-          font-size: 1rem;
-          margin-left: 0;
-          margin-top: 8px;
-        }
-      }
+      padding: 14px 10px;
     }
-    @media (max-width: 720px) {
-      height: 180px;
+    .tool-grid {
+      grid-template-columns: 1fr;
     }
   }
 }

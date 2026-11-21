@@ -6,16 +6,16 @@
     "url": "https://github.com/solyi-09"
   },
   {
-    "name": "BiliBili",
-    "icon": "/images/icon/bilibili.png",
-    "tip": "(゜-゜)つロ 干杯 ~",
-    "url": "https://space.bilibili.com/"
-  },
-  {
     "name": "redBook",
     "icon": "/images/icon/redBook.png",
-    "tip": "来逛逛 ~",
+    "tip": "去 小红书 逛逛 ~",
     "url": "https://xhslink.com/m/4H7mlzXQQcS"
+  },
+  {
+    "name": "Instagram",
+    "icon": "/images/icon/instagram.png",
+    "tip": "去 Instagram 看看",
+    "url": "https://www.instagram.com/solyi.cc/"
   },
   {
     "name": "stp",

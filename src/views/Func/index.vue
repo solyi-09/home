@@ -1,6 +1,6 @@
 <template>
   <!-- 功能区域 -->
-  <div :class="store.mobileFuncState ? 'function mobile' : 'function'">
+  <div class="function">
     <el-row :gutter="20">
       <el-col :span="12">
         <div class="left">
@@ -30,12 +30,9 @@
 
 <script setup>
 import { getCurrentTime } from "@/utils/getTime";
-import { mainStore } from "@/store";
 import Music from "@/components/Music.vue";
 import Hitokoto from "@/components/Hitokoto.vue";
 import Weather from "@/components/Weather.vue";
-
-const store = mainStore();
 
 // 当前时间
 const currentTime = ref({});
@@ -66,18 +63,6 @@ onBeforeUnmount(() => {
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  &.mobile {
-    .el-row {
-      .el-col {
-        &:nth-of-type(1) {
-          display: contents;
-        }
-        &:nth-of-type(2) {
-          display: none;
-        }
-      }
-    }
-  }
   .el-row {
     height: 100%;
     width: 100%;
@@ -134,6 +119,21 @@ onBeforeUnmount(() => {
         text-overflow: ellipsis;
         overflow-x: hidden;
         white-space: nowrap;
+      }
+    }
+  }
+  @media (max-width: 910px) {
+    height: auto;
+    .el-row {
+      flex-direction: column;
+      gap: 14px;
+      .el-col:nth-of-type(n) {
+        display: block;
+        flex: none;
+        max-width: 100%;
+        width: 100%;
+        height: 165px;
+        padding: 0 !important;
       }
     }
   }

@@ -1,25 +1,14 @@
 <template>
-  <div :class="store.backgroundShow ? 'cover show' : 'cover'">
+  <div class="cover">
     <img
-      v-show="store.imgLoadStatus"
       :src="bgUrl"
       class="bg"
+      :class="{ loaded: store.imgLoadStatus }"
       alt="cover"
       @load="imgLoadComplete"
-      @error.once="imgLoadError"
-      @animationend="imgAnimationEnd"
+      @error="imgLoadError"
     />
-    <div :class="store.backgroundShow ? 'gray hidden' : 'gray'" />
-    <Transition name="fade" mode="out-in">
-      <a
-        v-if="store.backgroundShow && store.coverType != '3'"
-        class="down"
-        :href="bgUrl"
-        target="_blank"
-      >
-        下载壁纸
-      </a>
-    </Transition>
+    <div class="gray" />
   </div>
 </template>
 
@@ -29,54 +18,59 @@ import { Error } from "@icon-park/vue-next";
 
 const store = mainStore();
 const bgUrl = ref(null);
-const imgTimeout = ref(null);
-const emit = defineEmits(["loadComplete"]);
-
-// 壁纸随机数
-// 请依据文件夹内的图片个数修改 Math.random() 后面的第一个数字
-const bgRandom = Math.floor(Math.random() * 5 + 1);
+// Discover local wallpapers so newly added images join the rotation automatically.
+const backgrounds = Object.keys(import.meta.glob("/public/images/background*.jpg")).map((path) =>
+  path.replace("/public", ""),
+);
+let localBackground =
+  backgrounds[Math.floor(Math.random() * backgrounds.length)] || "/images/background1.jpg";
+let fallbackAttempted = false;
 
 // 更换壁纸链接
 const changeBg = (type) => {
-  if (type == 0) {
-    bgUrl.value = `/images/background${bgRandom}.jpg`;
-  } else if (type == 1) {
-    bgUrl.value = "https://api.dujin.org/bing/1920.php";
-  } else if (type == 2) {
-    bgUrl.value = "https://api.aixiaowai.cn/gqapi/gqapi.php";
-  } else if (type == 3) {
-    bgUrl.value = "https://api.aixiaowai.cn/api/api.php";
-  }
+  const sources = {
+    0: localBackground,
+    1: "https://api.dujin.org/bing/1920.php",
+    2: "https://api.aixiaowai.cn/gqapi/gqapi.php",
+    3: "https://api.aixiaowai.cn/api/api.php",
+  };
+  const nextUrl = sources[type] || localBackground;
+  fallbackAttempted = false;
+  // A fallback may already be showing this URL; no new load event will fire.
+  if (nextUrl === bgUrl.value) return;
+  store.setImgLoadStatus(false);
+  bgUrl.value = nextUrl;
 };
 
-// 图片加载完成
+// Switch to another local wallpaper without leaving the homepage.
+const nextWallpaper = () => {
+  const candidates = backgrounds.filter((url) => url !== bgUrl.value);
+  if (!candidates.length) return;
+  localBackground = candidates[Math.floor(Math.random() * candidates.length)];
+  store.coverType = "0";
+  changeBg("0");
+};
+
+defineExpose({ nextWallpaper });
+
+// Only the wallpaper waits for the image; page content is already available.
 const imgLoadComplete = () => {
-  imgTimeout.value = setTimeout(
-    () => {
-      store.setImgLoadStatus(true);
-    },
-    Math.floor(Math.random() * (600 - 300 + 1)) + 300,
-  );
-};
-
-// 图片动画完成
-const imgAnimationEnd = () => {
-  console.log("壁纸加载且动画完成");
-  // 加载完成事件
-  emit("loadComplete");
+  store.setImgLoadStatus(true);
 };
 
 // 图片显示失败
 const imgLoadError = () => {
-  console.error("壁纸加载失败：", bgUrl.value);
+  store.setImgLoadStatus(false);
+  if (!fallbackAttempted && bgUrl.value !== localBackground) {
+    fallbackAttempted = true;
+    bgUrl.value = localBackground;
+    return;
+  }
   ElMessage({
-    message: "壁纸加载失败，已临时切换回默认",
-    icon: h(Error, {
-      theme: "filled",
-      fill: "#efefef",
-    }),
+    message: "壁纸暂时无法加载，仍可正常浏览主页",
+    grouping: true,
+    icon: h(Error, { theme: "filled", fill: "#efefef" }),
   });
-  bgUrl.value = `/images/background${bgRandom}.jpg`;
 };
 
 // 监听壁纸切换
@@ -91,25 +85,18 @@ onMounted(() => {
   // 加载壁纸
   changeBg(store.coverType);
 });
-
-onBeforeUnmount(() => {
-  clearTimeout(imgTimeout.value);
-});
 </script>
 
 <style lang="scss" scoped>
 .cover {
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
   transition: 0.25s;
   z-index: -1;
-
-  &.show {
-    z-index: 1;
-  }
+  background: linear-gradient(135deg, #253b54, #456d78);
 
   .bg {
     position: absolute;
@@ -119,12 +106,15 @@ onBeforeUnmount(() => {
     height: 100%;
     object-fit: cover;
     backface-visibility: hidden;
-    filter: blur(20px) brightness(0.3);
+    opacity: 0;
+    filter: blur(0) brightness(0.85);
     transition:
       filter 0.3s,
       transform 0.3s;
-    animation: fade-blur-in 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-    animation-delay: 0.45s;
+    &.loaded {
+      opacity: 1;
+      animation: fade 0.6s ease;
+    }
   }
   .gray {
     opacity: 1;
@@ -133,39 +123,9 @@ onBeforeUnmount(() => {
     top: 0;
     width: 100%;
     height: 100%;
-    background-image: radial-gradient(rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0.5) 100%),
+    background-image:
+      radial-gradient(rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0.5) 100%),
       radial-gradient(rgba(0, 0, 0, 0) 33%, rgba(0, 0, 0, 0.3) 166%);
-
-    transition: 1.5s;
-    &.hidden {
-      opacity: 0;
-      transition: 1.5s;
-    }
-  }
-  .down {
-    font-size: 16px;
-    color: white;
-    position: absolute;
-    bottom: 30px;
-    left: 0;
-    right: 0;
-    margin: 0 auto;
-    display: block;
-    padding: 20px 26px;
-    border-radius: 8px;
-    background-color: #00000030;
-    width: 120px;
-    height: 30px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    &:hover {
-      transform: scale(1.05);
-      background-color: #00000060;
-    }
-    &:active {
-      transform: scale(1);
-    }
   }
 }
 </style>

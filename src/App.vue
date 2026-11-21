@@ -1,43 +1,33 @@
 <template>
-  <!-- 加载 -->
-  <Loading />
   <!-- 壁纸 -->
-  <Background @loadComplete="loadComplete" />
+  <Background ref="background" />
   <!-- 主界面 -->
-  <Transition name="fade" mode="out-in">
-    <main id="main" v-if="store.imgLoadStatus">
-      <div class="container" v-show="!store.backgroundShow">
-        <section class="all" v-show="!store.setOpenState">
-          <MainLeft />
-          <MainRight v-show="!store.boxOpenState" />
-          <Box v-show="store.boxOpenState" />
-        </section>
-        <section class="more" v-show="store.setOpenState" @click="store.setOpenState = false">
-          <MoreSet />
-        </section>
-      </div>
-      <!-- 移动端菜单按钮 -->
-      <Icon
-        class="menu"
-        size="24"
-        v-show="!store.backgroundShow"
-        @click="store.mobileOpenState = !store.mobileOpenState"
-      >
-        <component :is="store.mobileOpenState ? CloseSmall : HamburgerButton" />
-      </Icon>
-      <!-- 页脚 -->
-      <Transition name="fade" mode="out-in">
-        <Footer v-show="!store.backgroundShow && !store.setOpenState" />
-      </Transition>
-    </main>
-  </Transition>
+  <main id="main">
+    <div class="container">
+      <section class="all" v-show="!store.setOpenState">
+        <MainLeft />
+        <MainRight v-show="!store.boxOpenState" />
+        <Box v-show="store.boxOpenState" />
+      </section>
+      <section class="more" v-show="store.setOpenState" @click="store.setOpenState = false">
+        <MoreSet />
+      </section>
+    </div>
+    <button
+      class="wallpaper-toggle"
+      type="button"
+      v-show="!store.setOpenState"
+      @click="background?.nextWallpaper()"
+    >
+      切换壁纸
+    </button>
+    <!-- 页脚 -->
+    <Footer v-show="!store.setOpenState" />
+  </main>
 </template>
 <script setup>
 import { helloInit, checkDays } from "@/utils/getTime.js";
-import { HamburgerButton, CloseSmall } from "@icon-park/vue-next";
 import { mainStore } from "@/store";
-import { Icon } from "@vicons/utils";
-import Loading from "@/components/Loading.vue";
 import MainLeft from "@/views/Main/Left.vue";
 import MainRight from "@/views/Main/Right.vue";
 import Background from "@/components/Background.vue";
@@ -45,23 +35,13 @@ import Footer from "@/components/Footer.vue";
 import Box from "@/views/Box/index.vue";
 import MoreSet from "@/views/MoreSet/index.vue";
 import cursorInit from "@/utils/cursor.js";
-import config from "@/../package.json";
 
 const store = mainStore();
+const background = ref(null);
 
 // 页面宽度
 const getWidth = () => {
   store.setInnerWidth(window.innerWidth);
-};
-
-// 加载完成事件
-const loadComplete = () => {
-  nextTick(() => {
-    // 欢迎提示
-    helloInit();
-    // 默哀模式
-    checkDays();
-  });
 };
 
 // 监听宽度变化
@@ -88,28 +68,13 @@ onMounted(() => {
     return false;
   };
 
-  // 鼠标中键事件
-  window.addEventListener("mousedown", (event) => {
-    if (event.button == 1) {
-      store.backgroundShow = !store.backgroundShow;
-      ElMessage({
-        message: `已${store.backgroundShow ? "开启" : "退出"}壁纸展示状态`,
-        grouping: true,
-      });
-    }
-  });
+  // 内容初始化不依赖壁纸或动画完成。
+  helloInit();
+  checkDays();
 
   // 监听当前页面宽度
   getWidth();
   window.addEventListener("resize", getWidth);
-
-  // 控制台输出
-//   const styleTitle1 = "font-size: 20px;font-weight: 600;color: rgb(244,167,89);";
-//   const styleTitle2 = "font-size:12px;color: rgb(244,167,89);";
-//   const styleContent = "color: rgb(30,152,255);";
-//   const title1 = "zllerの主页";
-//   const content = `\n\n版本: ${config.version}\n主页: ${config.home}\nGithub: ${config.github}`;
-//   console.info(`%c${title1} %c${title2} %c${content}`, styleTitle1, styleTitle2, styleContent);
 });
 
 onBeforeUnmount(() => {
@@ -124,18 +89,17 @@ onBeforeUnmount(() => {
   left: 0;
   width: 100%;
   height: 100%;
-  transform: scale(1.2);
-  transition: transform 0.3s;
-  animation: fade-blur-main-in 0.65s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-  animation-delay: 0.5s;
+  overflow-y: auto;
+  overflow-x: hidden;
+  animation: fade 0.35s ease;
   .container {
     width: 100%;
-    height: 100vh;
+    min-height: calc(100% - 54px);
     margin: 0 auto;
     .all {
       width: 100%;
-      height: 100%;
-      padding: 0 0.75rem;
+      min-height: calc(100dvh - 54px);
+      padding: 64px 0.75rem 36px;
       display: flex;
       flex-direction: row;
       justify-content: center;
@@ -156,28 +120,34 @@ onBeforeUnmount(() => {
       padding: 0 2vw;
     }
   }
-  .menu {
+  .wallpaper-toggle {
     position: fixed;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    top: 84%;
-    left: calc(50% - 28px);
-    width: 56px;
-    height: 34px;
-    background: rgb(0 0 0 / 20%);
+    right: 20px;
+    top: 18px;
+    z-index: 3;
+    padding: 9px 14px;
+    border: 1px solid #ffffff30;
+    border-radius: 20px;
+    background: #00000040;
     backdrop-filter: blur(10px);
-    border-radius: 6px;
-    transition: transform 0.3s;
-    animation: fade 0.5s;
-    &:active {
-      transform: scale(0.95);
+    color: white;
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+    &:hover {
+      background: #00000070;
     }
-    .i-icon {
-      transform: translateY(2px);
-    }
-    @media (min-width: 721px) {
-      display: none;
+  }
+  @media (max-width: 720px) {
+    .container {
+      padding: 0 20px;
+      .all {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 24px;
+        padding: 76px 0 28px;
+        min-height: 0;
+      }
     }
   }
 }

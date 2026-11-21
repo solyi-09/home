@@ -1,15 +1,13 @@
 <template>
-  <div :class="store.mobileOpenState ? 'left hidden' : 'left'">
+  <div class="left">
     <Message />
     <SocialLinks />
   </div>
 </template>
 
 <script setup>
-import { mainStore } from "@/store";
 import Message from "@/components/Message.vue";
 import SocialLinks from "@/components/SocialLinks.vue";
-const store = mainStore();
 </script>
 
 <style lang="scss" scoped>
@@ -18,10 +16,9 @@ const store = mainStore();
   width: 50%;
   margin-right: 10px;
   transform: translateY(20px);
-  &.hidden {
-    display: none;
-  }
+
   @media (max-width: 720px) {
+    transform: none;
     margin-right: 0;
     width: 100%;
   }
