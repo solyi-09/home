@@ -132,11 +132,12 @@ const siteIcon = {
 
 ### 天气
 
-天气及地区获取需要 `高德开放平台` 相关 API
+默认使用免费、无需 Key 的 [BigDataCloud](https://www.bigdatacloud.com/free-api/free-reverse-geocode-to-city-api) 获取地区（优先浏览器定位，被拒绝时退回 IP 定位）和 [Open-Meteo](https://open-meteo.com/) 获取实时天气。
+
+如需使用 `高德开放平台`（国内精度更高）：
 
 - 前往 [高德开放平台控制台](https://console.amap.com/dev/index) 创建一个 `Web 服务` 类型的 `Key`，并将 `Key` 填入 `.env` 中的 `VITE_WEATHER_KEY` 中
-
-也可自行更换其他方式
+- 高德请求失败时会自动退回上述免费接口
 
 ### 音乐
 
@@ -231,7 +232,8 @@ if (type == 0) {
 
 - [小歪 API](https://api.aixiaowai.cn)
 - [搏天 API](https://api.btstu.cn/doc/sjbz.php)
-- [教书先生 API](https://api.oioweb.cn/doc/weather/GetWeather)
+- [BigDataCloud](https://www.bigdatacloud.com/)
+- [Open-Meteo](https://open-meteo.com/)
 - [高德开放平台](https://lbs.amap.com/)
 - [Hitokoto 一言](https://hitokoto.cn/)
 
